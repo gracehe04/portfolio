@@ -1,0 +1,261 @@
+:root {
+  --ink: #2c2440;
+  --paper: #fff4e2;
+  --accent: #b4533c;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  font-family: Nunito, "Trebuchet MS", system-ui, sans-serif;
+  color: var(--ink);
+  background: linear-gradient(#41609f, #e7a98a);
+  min-height: 100vh;
+}
+
+/* Default layout: a plain readable page, used if 3D cannot load. */
+header { padding: 24px; color: var(--paper); text-shadow: 0 1px 8px #2c244099; }
+header h1 { font-size: clamp(24px, 4vw, 36px); font-weight: normal; }
+main { display: grid; gap: 16px; padding: 0 24px 24px; max-width: 560px; }
+.card { background: var(--paper); border-radius: 14px; padding: 22px 24px; line-height: 1.5; box-shadow: 0 10px 40px #2c244040; }
+.card h2 { font-weight: normal; margin-bottom: 8px; }
+.card ul { padding-left: 18px; }
+.stop { color: var(--accent); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; }
+#scene, nav, #hint, #track-length { display: none; }
+footer { padding: 12px 24px; font-size: 11px; color: var(--paper); text-shadow: 0 1px 4px var(--ink); }
+
+.message { padding: 0 24px 20px; font-family: Fredoka, Nunito, system-ui, sans-serif; font-weight: 500; color: var(--paper); text-shadow: 0 3px 0 #b4533c66, 0 2px 18px #2c2440cc; }
+.message .big { display: block; font-size: clamp(44px, 9.5vw, 96px); font-weight: 600; line-height: 1.05; white-space: nowrap; }
+.message .small { display: block; font-size: clamp(21px, 4vw, 30px); }
+.letter { display: inline-block; white-space: pre; }
+
+.polaroid { position: relative; float: right; width: 118px; margin: 4px 2px 8px 14px; padding: 7px 7px 2px; background: #fffdf8; box-shadow: 0 6px 18px #2c244045; transform: rotate(4deg); transition: transform .3s; }
+.polaroid:hover { transform: rotate(-1deg) scale(1.06); }
+.polaroid::before { content: ""; position: absolute; top: -8px; left: 32%; width: 40px; height: 15px; background: #f0cf7ecc; transform: rotate(-7deg); }
+.polaroid .photo { position: relative; aspect-ratio: 1; overflow: hidden; display: grid; place-items: center; text-align: center; font-size: 11px; color: var(--paper); background: linear-gradient(#5c85c9, #f3a57c); }
+.polaroid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.polaroid figcaption { font: 600 19px Caveat, "Bradley Hand", cursive; text-align: center; }
+
+.card a { color: var(--accent); }
+.card .lead { margin-bottom: 6px; }
+.card h3 { margin: 10px 0 2px; font-size: 1.1em; }
+.card details { margin-top: 8px; border-top: 1px solid #2c244022; padding-top: 8px; }
+.card summary { cursor: pointer; font-weight: bold; }
+.card details ul { margin-top: 6px; }
+.card li { margin-bottom: 4px; }
+
+/* 3D layout, switched on by main.js once the scene is running. */
+.riding #scene { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+.riding header { position: fixed; top: 0; left: 0; pointer-events: none; }
+.riding main { position: fixed; top: 110px; left: 24px; padding: 0; width: min(380px, calc(100% - 48px)); display: block; }
+.riding .card { position: absolute; width: min(300px, 100%); padding: 14px 18px; font-size: 14px; background: #fff4e2eb; opacity: 0; visibility: hidden; transform: translateY(12px); transition: .5s; }
+.riding .card.here { opacity: 1; visibility: visible; transform: none; }
+.riding #track-length { display: block; height: 760vh; }
+
+.riding nav {
+  display: flex; position: fixed; bottom: 42px; left: 50%; transform: translateX(-50%);
+  width: min(560px, calc(100% - 32px)); justify-content: space-between;
+}
+.riding nav::before { content: ""; position: absolute; left: 20px; right: 20px; top: 7px; border-top: 2px solid var(--paper); }
+nav button {
+  position: relative; background: none; border: 0; cursor: pointer;
+  font: 600 14px Nunito, system-ui, sans-serif; color: var(--paper); text-shadow: 0 1px 6px var(--ink);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+}
+nav button::before { content: ""; width: 16px; height: 16px; border-radius: 50%; background: var(--ink); border: 3px solid var(--paper); }
+nav button[aria-current="true"]::before { background: #ffb35c; }
+
+.riding #hint { display: block; position: fixed; bottom: 104px; width: 100%; text-align: center; color: var(--paper); text-shadow: 0 1px 6px var(--ink); pointer-events: none; }
+
+.riding #hint[hidden] { display: none; }
+/* Greetings: main.js fades them with the scroll; letters hop in, then keep bobbing. */
+.riding .message { position: fixed; top: 17%; left: 0; width: 100%; padding: 0 16px; text-align: center; pointer-events: none; opacity: 0; visibility: hidden; }
+.riding .message.here .letter { animation: hop .7s cubic-bezier(.3, 1.7, .5, 1) both calc(var(--i) * 60ms), bob 2.8s ease-in-out calc(var(--i) * 110ms + .8s) infinite; }
+.riding .message.here .small { animation: rise .8s ease-out .6s both; }
+@keyframes hop { from { opacity: 0; transform: translateY(40px) rotate(-14deg) scale(.4); } to { opacity: 1; transform: none; } }
+@keyframes bob { 50% { translate: 0 -7px; rotate: 3deg; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+
+.riding .card.long { width: min(340px, 100%); max-height: min(56vh, calc(100vh - 220px)); overflow-y: auto; padding: 12px 16px; font-size: 12px; line-height: 1.4; }
+.riding .card.long.wide { width: min(440px, calc(100vw - 48px)); max-height: calc(100vh - 200px); }
+.riding .card.long h2 { margin-bottom: 2px; font-size: 20px; }
+.riding .card.long ul { padding-left: 16px; }
+.riding footer { position: fixed; bottom: 0; width: 100%; padding: 6px 16px; text-align: center; pointer-events: none; }
+
+@media (max-width: 600px) {
+  .riding main { top: 96px; }
+  .card { padding: 16px 18px; font-size: 15px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .riding .card { transition: none; }
+  .riding .message .letter, .riding .message .small { animation: none; }
+}
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+footer, .riding footer { font-size: 9.5px; letter-spacing: .04em; opacity: .8; }
+.riding nav { bottom: 28px; }
+
+/* ---------- Stop cards: a train ticket from each world ---------- */
+.card { --theme: #4e7f62; --theme-soft: #e3edd6; }
+.card[data-stop="Experience"] { --theme: #5b4a8a; --theme-soft: #eae2f3; }
+.card[data-stop="Projects"] { --theme: #3b72ad; --theme-soft: #ddeaf5; }
+.card[data-stop="Contact"] { --theme: #1c7f86; --theme-soft: #d8eeec; }
+
+.card, .riding .card, .riding .card.long {
+  padding: 0 18px 16px; border-radius: 18px; border: 3px solid var(--theme);
+  background: radial-gradient(#8a6a4a14 1px, transparent 1.5px) 0 0 / 7px 7px, #fff8eaf5;
+  box-shadow: inset 0 0 0 3px #fff8ea, 0 14px 36px #1b143566;
+}
+.riding .card { overflow: hidden; }
+.riding .card.long { overflow-y: auto; scrollbar-width: thin; }
+.riding main { top: 32px; }
+.riding .card.long, .riding .card.long.wide { max-height: calc(100vh - 150px); }
+
+.ticket { display: flex; align-items: center; gap: 12px; margin: 0 -18px 12px; padding: 12px 18px; color: #fff8ea; background: linear-gradient(120deg, var(--theme), color-mix(in srgb, var(--theme), #f3a57c 38%)); border-bottom: 3px dashed #fff8ea; }
+.ticket svg { flex: none; width: 38px; height: 38px; padding: 4px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; border: 1.5px solid #fff8eaaa; border-radius: 50%; }
+.ticket .stop { color: #fff8ead0; font-size: 10px; }
+.ticket h2, .riding .card.long .ticket h2 { margin: 0; font: 700 30px/1 Caveat, "Bradley Hand", cursive; }
+.card a { color: var(--theme); font-weight: bold; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+.card .lead { font: 600 19px/1.2 Caveat, "Bradley Hand", cursive; color: var(--theme); }
+.card h3 { color: var(--theme); }
+
+.timeline { list-style: none; margin: 0; padding: 0; }
+.card .timeline li { position: relative; margin: 0; padding: 0 0 10px 18px; border-left: 2px dotted var(--theme); }
+.card .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: #ffb35c; border: 2px solid var(--theme); }
+.card .timeline h3 { margin: 0 0 1px; }
+.tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.tags span { padding: 0 8px; border-radius: 20px; background: var(--theme-soft); color: var(--theme); font-size: 10.5px; }
+
+.card .projects { list-style: none; padding: 0; }
+.card .projects li { margin-bottom: 7px; padding: 8px 10px; border-radius: 10px; background: var(--theme-soft); border-left: 4px solid var(--theme); }
+
+/* ---------- Card details ---------- */
+.card .ticket { position: relative; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fff8ea' fill-opacity='.22' d='M0 40V30Q25 12 50 28T95 22L120 4 146 26Q170 14 200 24V40Z'/%3E%3C/svg%3E") bottom / 100% 70% no-repeat, linear-gradient(120deg, var(--theme), color-mix(in srgb, var(--theme), #f3a57c 38%)); }
+.card[data-stop="Experience"] .ticket { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fff8ea' fill-opacity='.22' d='M0 40V30h14l10-10 10 10h12V22h-5l17-13 17 13h-5v8h20l12-12 12 12h14v-6h-4l14-11 14 11h-4v6h18l8-7 8 7V40Z'/%3E%3C/svg%3E"), linear-gradient(120deg, var(--theme), color-mix(in srgb, var(--theme), #f3a57c 38%)); }
+.card[data-stop="Projects"] .ticket { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fff8ea' fill-opacity='.22' d='M0 40V32Q8 22 20 28Q28 12 46 22Q60 14 66 30Q92 22 104 32Q112 8 140 16Q158 6 166 26Q188 18 200 30V40Z'/%3E%3C/svg%3E"), linear-gradient(120deg, var(--theme), color-mix(in srgb, var(--theme), #f3a57c 38%)); }
+.card[data-stop="Contact"] .ticket { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40' preserveAspectRatio='none'%3E%3Cpath fill='%23fff8ea' fill-opacity='.22' d='M0 40V28Q13 18 25 28T50 28T75 28T100 28T125 28T150 28T175 28T200 28V40Z'/%3E%3C/svg%3E"), linear-gradient(120deg, var(--theme), color-mix(in srgb, var(--theme), #f3a57c 38%)); }
+.ticket::after { content: "ONE WAY\A \2726"; white-space: pre; position: absolute; right: 14px; top: 50%; translate: 0 -50%; rotate: 12deg; width: 50px; height: 50px; display: grid; place-content: center; text-align: center; font-size: 8px; line-height: 1.5; letter-spacing: .08em; border: 2px double #fff8eacc; border-radius: 50%; opacity: .85; }
+
+.stub { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 12px; padding-top: 10px; border-top: 2px dashed color-mix(in srgb, var(--theme), transparent 55%); }
+.route { display: flex; gap: 5px; }
+.route i { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--theme); }
+.route i.done { background: var(--theme); }
+.stub button { cursor: pointer; font: 600 17px Caveat, "Bradley Hand", cursive; color: #fff8ea; background: var(--theme); border: 0; border-radius: 20px; padding: 2px 14px; }
+.stub button:hover { filter: brightness(1.15); }
+
+.riding .card[data-stop="Projects"] { overscroll-behavior: contain; }
+.card .projects h3 { margin: 0 0 2px; }
+.card .projects .tags span { background: #fff8ea; }
+.links { display: flex; gap: 6px; margin-top: 6px; }
+.card .links a { padding: 1px 10px; border: 1.5px solid var(--theme); border-radius: 20px; text-decoration: none; font-size: 11px; background: #fff8ea; }
+.card .links a:hover { background: var(--theme); color: #fff8ea; }
+.card .projects li.soon { border-left-style: dashed; opacity: .75; }
+
+.card .contact { list-style: none; padding: 0; }
+.card .contact li { margin-bottom: 7px; }
+.card .contact a { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--theme-soft); text-decoration: none; font-weight: normal; transition: transform .2s; }
+.card .contact a:hover { transform: translateX(4px); }
+.contact svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.contact b { display: block; }
+
+.card .timeline .role { margin: 0 0 3px; font-size: 11px; font-style: italic; opacity: .75; }
+.card .did { margin: 0; }
+
+.radio { position: fixed; top: 5px; right: 10px; z-index: 20; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 320px; }
+.radio button { cursor: pointer; font: 600 15px/1.3 Caveat, "Bradley Hand", cursive; color: #3a2a55; background: #fff8eaee; border: 1.5px solid #3a2a55; border-radius: 20px; padding: 1px 12px; }
+.radio button[aria-pressed="true"] { background: #ffd98a; }
+/* Spotify's compact player, drawn at 70% (175 x 56) in the corner */
+.radio iframe { display: block; width: 250px; height: 80px; border: 0; border-radius: 12px; transform: scale(.7); transform-origin: top right; margin: 0 0 -24px -75px; }
+@media (max-width: 1100px) {
+  .riding .has-player main { top: 68px; }
+  .riding .has-player .card.long, .riding .has-player .card.long.wide { max-height: calc(100vh - 186px); }
+}
+.card .projects, .card .contact, .card .projects li, .card .contact li { margin-left: 0; }
+
+/* ---------- Experience: compact enough to read without scrolling ---------- */
+.card[data-stop="Experience"] .lead { margin: 0 0 6px; }
+.where { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.card .where h3 { margin: 0; }
+.where span { font-size: 10.5px; font-style: italic; opacity: .7; white-space: nowrap; }
+.card .timeline li { padding-bottom: 7px; }
+.card .timeline .did { line-height: 1.35; }
+.card .timeline .tags { margin: 3px 0 0; }
+.card[data-stop="Experience"] .stub { margin-top: 8px; padding-top: 7px; }
+
+/* stop names on dark tags, so they read over the water and its reflections */
+nav button span { padding: 2px 11px 3px; border-radius: 20px; background: #2c2440e0; color: #fff8ea; font-size: 14px; font-weight: 800; text-shadow: none; white-space: nowrap; }
+nav button[aria-current="true"] span { background: #ffb35c; color: #2c2440; }
+nav button:hover span { background: #fff8ea; color: #2c2440; }
+@media (max-width: 420px) { nav button span { padding: 2px 7px; font-size: 12px; } }
+
+/* ---------- Projects: a plain list, divided like lines on a timetable ---------- */
+.card ul.projects, .riding .card.long ul.projects, .card ul.contact { margin: 0; padding: 0; }
+.card ul.projects li { margin: 0; padding: 11px 0; background: none; border: 0; border-top: 1px solid #2c244026; border-radius: 0; }
+.card ul.projects h3 { margin: 0 0 2px; font: 800 15px/1.3 Nunito, system-ui, sans-serif; color: var(--ink); }
+.card ul.projects p { margin: 0; line-height: 1.45; }
+.card ul.projects .stack { margin-top: 3px; font-size: 11.5px; opacity: .65; }
+.card ul.projects .links { display: flex; gap: 14px; margin-top: 4px; }
+.card ul.projects .links a { padding: 0; border: 0; background: none; color: var(--theme); font-size: 12.5px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.card ul.projects .links a:hover { background: none; color: var(--ink); }
+/* same sizes as About: 12px text, 13.2px headings */
+.card ul.projects h3 { font-size: 13.2px; }
+.card ul.projects p, .card ul.projects .stack, .card ul.projects .links a { font-size: 12px; }
+/* every line in Projects, names included, uses About's body text size and spacing */
+.card ul.projects h3, .card ul.projects p, .card ul.projects .stack, .card ul.projects .links a { font-size: inherit; line-height: inherit; }
+.card ul.projects h3 { font-weight: 700; }
+
+/* ---------- Things to play with: a hint, and stamps for the tickets ---------- */
+#nudge { position: fixed; left: 50%; bottom: 98px; translate: -50% 0; width: max-content; max-width: calc(100% - 24px); padding: 4px 14px; border-radius: 20px; font: 700 18px/1.2 Caveat, "Bradley Hand", cursive; color: #3a2a55; background: #fff8eaee; box-shadow: 0 5px 16px #1b143555; pointer-events: none; opacity: 0; transition: opacity .5s; }
+#nudge.show { opacity: 1; animation: peek 2.4s ease-in-out infinite; }
+@keyframes peek { 50% { transform: translateY(-5px); } }
+.ticket.earned::after { display: none; }
+.stamp-mark { display: grid; justify-items: center; align-content: center; width: 58px; height: 58px; border-radius: 50%; color: #b4533c; background: #fff8ea; border: 2px solid currentColor; outline: 2px dashed #fff8ea; outline-offset: 2px; text-shadow: none; }
+.stamp-mark svg, .ticket .stamp-mark svg { width: 34px; height: 34px; padding: 0; border: 0; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.stamp-mark b { font: 800 8px/1 Nunito, system-ui, sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.ticket .stamp-mark { position: absolute; right: 14px; top: 7px; rotate: -9deg; animation: thump .55s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes thump { from { opacity: 0; scale: 2.4; rotate: 20deg; } }
+.collected { display: flex; justify-content: center; gap: 12px; margin-top: 18px; }
+@media (prefers-reduced-motion: reduce) { #nudge.show, .ticket .stamp-mark { animation: none; } }
+.card .timeline li { border-radius: 6px; transition: background .25s; }
+.card .timeline li.lit { background: color-mix(in srgb, var(--theme), transparent 90%); }
+/* roomy enough for the longest name, EXPERIENCE, to sit inside the circle */
+.stamp-mark { width: 66px; height: 66px; gap: 2px; }
+.stamp-mark svg, .ticket .stamp-mark svg { width: 28px; height: 28px; }
+.stamp-mark b { font-size: 7px; letter-spacing: .02em; }
+.ticket .stamp-mark { right: 12px; top: 4px; }
+.recap { display: block; margin-top: 18px; }
+.recap-title { display: block; font: 700 22px Caveat, "Bradley Hand", cursive; color: #fff8ea; text-shadow: 0 2px 10px #2c2440; }
+.collected { margin-top: 8px; gap: 10px; }
+/* tips stay quiet: small, still, easy to ignore */
+#nudge { bottom: 98px; padding: 2px 12px; font: 600 12px/1.5 Nunito, system-ui, sans-serif; color: #fff8ea; background: #2c244099; box-shadow: none; }
+#nudge.show { animation: none; opacity: .9; }
+/* the last ticket has two ways to go, so its route dots make room */
+.stub.last .route { display: none; }
+.stub.last button { flex: 1; padding: 2px 6px; white-space: nowrap; }
+.stub.last button:not(.finish) { color: var(--theme); background: transparent; box-shadow: inset 0 0 0 1.5px var(--theme); }
+/* breathing room between a tall ticket and the tip under it */
+.riding .card.long, .riding .card.long.wide { max-height: calc(100vh - 166px); padding-bottom: 20px; }
+@media (max-width: 1100px) {
+  .riding .has-player .card.long, .riding .has-player .card.long.wide { max-height: calc(100vh - 202px); }
+}
+#nudge { bottom: 94px; }
+/* projects fold away by kind; each closed section shows what is inside */
+.card details.group, .riding .card.long details.group { margin: 0 0 8px; padding: 0; border: 1.5px solid color-mix(in srgb, var(--theme), transparent 72%); border-radius: 14px; background: #fffdf7b3; transition: border-color .2s, background .2s; }
+.card details.group:hover, .card details.group[open] { border-color: color-mix(in srgb, var(--theme), transparent 35%); background: #fffdf7; }
+.group summary { display: flex; align-items: center; gap: 11px; padding: 9px 12px; list-style: none; cursor: pointer; font-weight: normal; }
+.group summary::-webkit-details-marker { display: none; }
+.group summary svg { flex: none; width: 34px; height: 34px; padding: 6px; border-radius: 50%; background: var(--theme-soft); fill: none; stroke: var(--theme); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; transition: background .2s, stroke .2s; }
+.group[open] summary svg { background: var(--theme); stroke: #fff8ea; }
+.group .label { min-width: 0; }
+.group .label b { display: block; font-size: 15px; font-weight: 800; line-height: 1.25; color: var(--theme); }
+.group .label small { display: block; font-size: 11px; line-height: 1.4; opacity: .65; }
+.group[open] .label small { display: none; }
+.group summary::after { content: ""; flex: none; width: 7px; height: 7px; margin: -3px 3px 0 auto; border: solid var(--theme); border-width: 0 2px 2px 0; rotate: 45deg; transition: rotate .2s; }
+.group[open] summary::after { rotate: 225deg; margin-top: 3px; }
+.card .group ul.projects { margin: 0 12px; padding: 0; }
+.card .group ul.projects li:first-child { padding-top: 9px; }
+#thanks .again { display: block; margin: 20px auto 0; cursor: pointer; pointer-events: auto; font: 700 22px/1.4 Caveat, "Bradley Hand", cursive; color: #3a2a55; background: #fff8eaf2; border: 0; border-radius: 30px; padding: 3px 22px; text-shadow: none; box-shadow: 0 6px 18px #1b143566; }
+#thanks .again:hover { filter: brightness(1.06); }
+.card .group ul.projects, .riding .card.long .group ul.projects { margin: 0 14px; }
