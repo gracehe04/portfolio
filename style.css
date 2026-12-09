@@ -259,3 +259,25 @@ nav button:hover span { background: #fff8ea; color: #2c2440; }
 #thanks .again { display: block; margin: 20px auto 0; cursor: pointer; pointer-events: auto; font: 700 22px/1.4 Caveat, "Bradley Hand", cursive; color: #3a2a55; background: #fff8eaf2; border: 0; border-radius: 30px; padding: 3px 22px; text-shadow: none; box-shadow: 0 6px 18px #1b143566; }
 #thanks .again:hover { filter: brightness(1.06); }
 .card .group ul.projects, .riding .card.long .group ul.projects { margin: 0 14px; }
+
+/* Projects and Contact text match the Experience card. */
+.riding .card[data-stop="Contact"] { font-size: 12px; line-height: 1.4; }
+.riding .card[data-stop="Contact"] b { font-size: 13.2px; }
+.riding .card[data-stop="Contact"] .lead, .riding .card[data-stop="Projects"] .lead { font-size: 19px; }
+.group .label b { font-size: 13.2px; }
+.group .label small { font-size: 10.5px; }
+.riding .card ul.projects h3 { font-size: 13.2px; }
+
+/* Experience, Projects and Contact: one slightly smaller text scale. */
+.riding .card[data-stop="Experience"], .riding .card[data-stop="Projects"], .riding .card[data-stop="Contact"] { font-size: 11px; }
+.riding .card[data-stop="Experience"] .lead, .riding .card[data-stop="Projects"] .lead, .riding .card[data-stop="Contact"] .lead { font-size: 17px; }
+.riding .card[data-stop="Experience"] .timeline h3, .riding .card[data-stop="Experience"] .timeline h3 a,
+.riding .card[data-stop="Projects"] .group .label b, .riding .card[data-stop="Projects"] ul.projects h3,
+.riding .card[data-stop="Contact"] b { font-size: 12px; }
+.riding .card[data-stop="Experience"] .timeline li > span, .riding .card[data-stop="Experience"] .tags span,
+.riding .card[data-stop="Projects"] .group .label small { font-size: 9.5px; }
+.riding .card[data-stop="Experience"] .did, .riding .card[data-stop="Projects"] p, .riding .card[data-stop="Projects"] .stack,
+.riding .card[data-stop="Projects"] .links a, .riding .card[data-stop="Contact"] span { font-size: 11px; }
+.riding .card[data-stop="Experience"] .where span { font-size: 9.5px; }
+.riding .card .stamp-mark b { font-size: 7px; letter-spacing: .02em; }
+.riding .card[data-stop="Contact"] .stamp-mark b { font-size: 6.5px; letter-spacing: .02em; }

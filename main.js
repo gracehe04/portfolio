@@ -8,6 +8,13 @@ import { cloudTexture } from './sky.js';
 import { WORLDS, SUNSET } from './worlds.js';
 import { setUpPlay } from './play.js';
 
+// Every visit starts fresh: back at the hello, with empty stamps, even after a reload.
+history.scrollRestoration = 'manual';
+const toTop = () => scrollTo(0, 0);
+toTop();
+addEventListener('load', toTop); // the browser can restore its old spot after the first reset
+addEventListener('pageshow', toTop);
+
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const UP = V(0, 1, 0);

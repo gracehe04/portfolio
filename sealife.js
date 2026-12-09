@@ -25,15 +25,15 @@ function kit() {
   const ball = (r, color, x, y, z, sx = 1, sy = 1, sz = 1, rz = 0) =>
     add(new THREE.SphereGeometry(r, 14, 10).scale(sx, sy, sz), color, x, y, z, 0, 0, rz);
   // a tube that thins from one end to the other
-  const limb = (points, from, to, color, segments = 20) => {
+  const limb = (points, from, to, color, segments = 20, radial = 8) => {
     const curve = new THREE.CatmullRomCurve3(points.map((p) => V(...p)));
-    const g = new THREE.TubeGeometry(curve, segments, 1, 8);
+    const g = new THREE.TubeGeometry(curve, segments, 1, radial);
     const p = g.attributes.position;
     for (let i = 0; i <= segments; i++) {
       const centre = curve.getPointAt(i / segments);
       const r = THREE.MathUtils.lerp(from, to, i / segments);
-      for (let j = 0; j <= 8; j++) {
-        const k = i * 9 + j;
+      for (let j = 0; j <= radial; j++) {
+        const k = i * (radial + 1) + j;
         const v = V().fromBufferAttribute(p, k).sub(centre).multiplyScalar(r).add(centre);
         p.setXYZ(k, v.x, v.y, v.z);
       }
@@ -210,64 +210,81 @@ export function octopus(body, under, spot) {
 export function seaTurtle() {
   const group = new THREE.Group();
   const k = kit();
-  k.ball(2, 0x4f7d5c, 0, 0.1, 0, 1.2, 0.55, 0.95);
-  k.ball(1.9, 0xf1dfae, 0, -0.2, 0, 1.15, 0.34, 0.9);
+  const ball = (r, color, x, y, z, sx = 1, sy = 1, sz = 1) => k.add(new THREE.SphereGeometry(r, 28, 18).scale(sx, sy, sz), color, x, y, z); // smooth, not faceted
+  const dome = (x, z) => 0.1 + 1.1 * Math.sqrt(Math.max(0, 1 - (x / 2.4) ** 2 - (z / 1.9) ** 2));
+  ball(2, 0x5a9468, 0, 0.1, 0, 1.2, 0.55, 0.95);
+  ball(1.9, 0xf1dfae, 0, -0.2, 0, 1.15, 0.34, 0.9);
   const plate = (x, z, r) => {
-    const y = 0.1 + 1.1 * Math.sqrt(Math.max(0, 1 - (x / 2.4) ** 2 - (z / 1.9) ** 2));
-    k.ball(r, 0x86a85e, x, y - 0.02, z, 1, 0.22, 1);
-    k.ball(r * 0.55, 0xc9bd6e, x, y + 0.05, z, 1, 0.22, 1);
-    k.add(new THREE.TorusGeometry(r * 1.02, 0.04, 5, 20), 0x2e5240, x, y - 0.01, z, Math.PI / 2); // scute outline
-    k.add(new THREE.TorusGeometry(r * 0.78, 0.022, 5, 18), 0xb7c77a, x, y + 0.04, z, Math.PI / 2); // growth ring
+    const y = dome(x, z);
+    ball(r, 0x8fb668, x, y - 0.02, z, 1, 0.22, 1);
+    ball(r * 0.62, 0xd2c77a, x, y + 0.05, z, 1, 0.2, 1);
+    ball(r * 0.22, 0xe6dc9a, x, y + 0.1, z, 1, 0.3, 1);
+    k.add(new THREE.TorusGeometry(r * 1.02, 0.04, 8, 32), 0x2e5240, x, y - 0.01, z, Math.PI / 2); // scute outline
+    k.add(new THREE.TorusGeometry(r * 0.8, 0.02, 6, 28), 0xb7c77a, x, y + 0.04, z, Math.PI / 2); // growth rings
+    k.add(new THREE.TorusGeometry(r * 0.55, 0.016, 6, 24), 0xa6bb6c, x, y + 0.07, z, Math.PI / 2);
   };
   for (const x of [-1.2, 0, 1.2]) plate(x, 0, 0.56);
   for (const x of [-0.65, 0.65, 1.65]) for (const z of [-0.95, 0.95]) plate(x, z, 0.42);
-  k.add(new THREE.TorusGeometry(1.95, 0.13, 8, 48), 0x355c48, 0, 0, 0, Math.PI / 2, 0, 0);
+  for (const x of [-1.65, 1.2]) for (const z of [-1.55, 1.55]) plate(x * 0.9, z * 0.62, 0.3); // smaller scutes toward the edge
+  k.add(new THREE.TorusGeometry(1.95, 0.13, 10, 64), 0x355c48, 0, 0, 0, Math.PI / 2, 0, 0);
   // a fringe of rim scutes, light and dark, all the way round
-  for (let i = 0; i < 30; i++) {
-    const a = (i / 30) * Math.PI * 2, x = Math.cos(a) * 2.28, z = Math.sin(a) * 1.78;
+  for (let i = 0; i < 44; i++) {
+    const a = (i / 44) * Math.PI * 2, x = Math.cos(a) * 2.28, z = Math.sin(a) * 1.78;
     if (x > 1.9 && Math.abs(z) < 0.7) continue; // the neck passes here
-    k.ball(0.2, i % 2 ? 0x355c48 : 0xe3d29a, x, 0.02, z, 1, 0.45, 1);
+    ball(0.16, i % 2 ? 0x355c48 : 0xe3d29a, x, 0.02, z, 1, 0.45, 1);
   }
   // barnacles and a little moss on the shell
-  for (const [x, z] of [[-0.55, 0.45], [0.35, -0.5], [-1.7, -0.4], [0.9, 0.55], [-0.2, 1.1]]) {
-    const y = 0.1 + 1.1 * Math.sqrt(Math.max(0, 1 - (x / 2.4) ** 2 - (z / 1.9) ** 2));
-    k.add(new THREE.ConeGeometry(0.09, 0.14, 7), 0xf0e6d0, x, y + 0.05, z);
+  for (const [x, z] of [[-0.55, 0.45], [0.35, -0.5], [-1.7, -0.4], [0.9, 0.55], [-0.2, 1.1], [-1.1, -0.9]]) {
+    const y = dome(x, z);
+    k.add(new THREE.ConeGeometry(0.09, 0.14, 12), 0xf0e6d0, x, y + 0.05, z);
+    ball(0.045, 0xfff6e2, x + 0.1, y + 0.02, z + 0.04);
   }
-  for (const [x, z] of [[-1.9, 0.3], [-1.6, -0.9], [0.1, 1.2]]) {
-    const y = 0.1 + 1.1 * Math.sqrt(Math.max(0, 1 - (x / 2.4) ** 2 - (z / 1.9) ** 2));
-    for (let i = 0; i < 4; i++) k.ball(0.09, 0x4f8a4a, x + between(-0.2, 0.2), y + 0.03, z + between(-0.2, 0.2), 1, 0.7, 1);
+  for (const [x, z] of [[-1.9, 0.3], [-1.6, -0.9], [0.1, 1.2], [-0.8, -1.2]]) {
+    const y = dome(x, z);
+    for (let i = 0; i < 5; i++) ball(0.08, 0x4f8a4a, x + between(-0.2, 0.2), y + 0.03, z + between(-0.2, 0.2), 1, 0.7, 1);
   }
   // wrinkles round the neck, a short tail
-  for (const [x, y] of [[2.25, 0.12], [2.5, 0.19], [2.75, 0.27]]) k.add(new THREE.TorusGeometry(0.47, 0.035, 6, 16), 0x7fa070, x, y, 0, 0, Math.PI / 2);
-  k.add(new THREE.ConeGeometry(0.24, 0.8, 8), 0x8aab70, -2.45, -0.05, 0, 0, 0, Math.PI / 2);
-  k.limb([[1.9, 0, 0], [2.6, 0.2, 0], [3.1, 0.35, 0]], 0.5, 0.45, 0xa9c98a, 12);
-  k.ball(0.72, 0xa9c98a, 3.35, 0.45, 0, 1.1, 0.9, 0.9);
+  for (const [x, y] of [[2.25, 0.12], [2.5, 0.19], [2.75, 0.27]]) k.add(new THREE.TorusGeometry(0.47, 0.035, 8, 28), 0x7fa070, x, y, 0, 0, Math.PI / 2);
+  k.limb([[-1.9, -0.05, 0], [-2.5, -0.08, 0], [-2.95, -0.02, 0]], 0.3, 0.04, 0x8aab70, 14, 14); // tapered tail
+  k.limb([[1.9, 0, 0], [2.6, 0.2, 0], [3.1, 0.35, 0]], 0.5, 0.45, 0xa9c98a, 14, 16);
+  // head: skull, snout and a gentle brow
+  ball(0.72, 0xa9c98a, 3.35, 0.45, 0, 1.22, 0.9, 0.9);
+  ball(0.5, 0xb7d396, 3.62, 0.3, 0, 1.15, 0.6, 1); // soft chin
+  ball(0.5, 0x9fc07f, 3.15, 0.72, 0, 1.2, 0.5, 0.8); // crown
   for (const side of [-1, 1]) {
-    k.ball(0.17, 0x14213d, 3.65, 0.65, side * 0.52, 1, 1.15, 0.6);
-    k.ball(0.055, 0xffffff, 3.7, 0.72, side * 0.63);
-    k.ball(0.17, 0xff9aa8, 3.65, 0.3, side * 0.57, 1.2, 0.6, 0.3);
-    k.ball(0.22, 0x7d9f6a, 3.6, 0.82, side * 0.42, 1.2, 0.45, 0.7); // brow
-    k.ball(0.06, 0x3f6a50, 3.85, 0.62, side * 0.16, 1, 0.6, 1); // nostril
-    for (let i = 0; i < 5; i++) k.ball(0.06, 0x6f9a68, 3.05 + i * 0.17, 0.82 + (i % 2) * 0.05, side * (0.2 + (i % 3) * 0.09), 1, 0.5, 1);
-    for (let i = 0; i < 4; i++) k.ball(0.09, 0x6f9a68, 3 + i * 0.22, 1 - i * 0.05, side * 0.2, 1, 0.5, 1);
-    k.limb([[-1.7, -0.1, side * 1], [-2.4, -0.2, side * 1.5], [-2.9, -0.25, side * 1.7]], 0.4, 0.1, 0xa9c98a, 10);
+    ball(0.17, 0x14213d, 3.65, 0.62, side * 0.5, 1, 1.15, 0.6); // eye
+    ball(0.06, 0xffffff, 3.7, 0.69, side * 0.59);
+    ball(0.025, 0xffffff, 3.66, 0.57, side * 0.6);
+    ball(0.16, 0xff9aa8, 3.36, 0.34, side * 0.62, 1.2, 0.6, 0.3); // blush
+    k.add(new THREE.TorusGeometry(0.2, 0.025, 6, 16, Math.PI * 0.8), 0x5e8a58, 3.64, 0.64, side * 0.46, 0, side * 0.5, 0.4); // eyelid
+    ball(0.04, 0x3f6a50, 4.17, 0.5, side * 0.11, 1, 0.8, 1); // nostril
+    for (let i = 0; i < 6; i++) ball(0.07, 0x6f9a68, 3.0 + i * 0.17, 0.86 + (i % 2) * 0.04, side * (0.2 + (i % 3) * 0.09), 1, 0.5, 1); // head scales
+    for (let i = 0; i < 4; i++) ball(0.09, 0x6f9a68, 3 + i * 0.22, 1 - i * 0.05, side * 0.2, 1, 0.5, 1);
+    // the mouth: one soft line on the surface of the face, wrapping round the snout and curling up into a smile
+    const lip = [0, 16, 34, 52, 66].map((deg) => {
+      const th = (deg * Math.PI) / 180, up = (deg / 66) ** 2 * 0.09;
+      const y = 0.25 + up, f = Math.sqrt(Math.max(0, 1 - ((y - 0.45) / 0.648) ** 2)) * 1.04;
+      return [3.35 + 0.88 * f * Math.cos(th), y, side * 0.648 * f * Math.sin(th)];
+    });
+    k.limb(lip, 0.024, 0.024, 0x2e4a3a, 20, 6);
+    k.limb([[-1.7, -0.1, side * 1], [-2.4, -0.2, side * 1.5], [-2.9, -0.25, side * 1.7]], 0.4, 0.1, 0xa9c98a, 14, 14);
   }
-  k.ball(0.3, 0xe2c88a, 3.98, 0.33, 0, 1.1, 0.5, 1); // beak
-  k.add(new THREE.TorusGeometry(0.2, 0.03, 6, 12, Math.PI), 0x14213d, 3.95, 0.35, 0, 0, Math.PI / 2, -Math.PI / 2); // smile
   group.add(k.build());
   const flippers = [-1, 1].map((side) => {
     const f = kit();
-    const curve = f.limb([[0, 0, 0], [0.2, 0, side * 1.1], [-0.5, 0, side * 2.2], [-1.4, 0, side * 2.7]], 0.55, 0.08, 0xa9c98a, 24);
-    for (let i = 2; i < 9; i++) {
+    const fb = (r, c, x, y, z, sx = 1, sy = 1, sz = 1) => f.add(new THREE.SphereGeometry(r, 16, 12).scale(sx, sy, sz), c, x, y, z);
+    const curve = f.limb([[0, 0, 0], [0.2, 0, side * 1.1], [-0.5, 0, side * 2.2], [-1.4, 0, side * 2.7]], 0.55, 0.08, 0xa9c98a, 28, 14);
+    for (let i = 2; i < 9; i++) { // overlapping scales down the flipper
       const at = curve.getPointAt(i / 10);
-      f.ball(0.17 - i * 0.01, 0x6f9a68, at.x, 0.42 - i * 0.035, at.z, 1.2, 0.3, 1);
+      fb(0.17 - i * 0.01, 0x6f9a68, at.x, 0.42 - i * 0.035, at.z, 1.2, 0.3, 1);
     }
-    for (let i = 1; i < 7; i++) { // dark freckles along the flipper
-      const at = curve.getPointAt(i / 8);
-      f.ball(0.055, 0x4f7d5c, at.x + 0.1, 0.12 + 0.18 * (1 - i / 8), at.z + side * 0.04, 1, 0.4, 1);
+    for (let i = 1; i < 8; i++) { // dark freckles along the flipper
+      const at = curve.getPointAt(i / 9);
+      fb(0.055, 0x4f7d5c, at.x + 0.1, 0.12 + 0.18 * (1 - i / 9), at.z + side * 0.04, 1, 0.4, 1);
+      fb(0.04, 0xe6d7a0, at.x - 0.12, 0.1 + 0.15 * (1 - i / 9), at.z - side * 0.05, 1, 0.4, 1);
     }
     const tip = curve.getPointAt(0.98);
-    f.add(new THREE.ConeGeometry(0.07, 0.3, 6), 0xe6d7a0, tip.x - 0.1, tip.y, tip.z + side * 0.12, side * Math.PI / 2);
+    f.add(new THREE.ConeGeometry(0.07, 0.3, 10), 0xe6d7a0, tip.x - 0.1, tip.y, tip.z + side * 0.12, side * Math.PI / 2);
     const mesh = f.build();
     mesh.position.set(1.2, -0.1, side * 1.4);
     group.add(mesh);

@@ -471,6 +471,7 @@ export function reef() {
     place(octopus(body, 0xffd0e0, 0xffc4e8), x, sandHeight(x, z) + 1.4 * size, z, size);
   }
   const turtle = seaTurtle();
+  turtle.group.scale.setScalar(1.1);
   group.add(turtle.group);
 
   // ---- jellyfish ----
@@ -706,7 +707,7 @@ export function reef() {
     const way = Math.cos(t * 0.1); // the turtle crosses back and forth
     turtle.group.position.set(Math.sin(t * 0.1) * 20 + 4, 17 + Math.sin(t * 0.5) * 1.2, -11);
     turtle.group.rotation.y = Math.atan2(0.25, way * 2);
-    turtle.group.rotation.z = Math.sin(t * 0.5) * 0.08;
+    turtle.group.rotation.z = Math.sin(t * 0.5) * 0.05;
     turtle.flap(t);
     jellies.forEach((g) => {
       const { y, size, phase, strands } = g.userData;
