@@ -42,16 +42,6 @@ export function setUpPlay({ camera, cards, worlds, stops, track }) {
     mark.innerHTML = stampArt(name);
     return mark;
   };
-  // The farewell shows all four stops: the train passes through every one on the way there.
-  const recap = document.createElement('span');
-  recap.className = 'recap';
-  recap.innerHTML = '<span class="recap-title">where you visited today</span>';
-  const row = document.createElement('span');
-  row.className = 'collected';
-  row.append(...cards.map((card) => makeStamp(card.dataset.stop)));
-  recap.append(row);
-  document.getElementById('thanks').append(recap);
-
   function earn(i) {
     const name = cards[i].dataset.stop;
     if (earned.has(name)) return;
